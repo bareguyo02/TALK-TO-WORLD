@@ -1,98 +1,63 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Talk To Earth</title>
-<meta name="theme-color" content="#0b3d2e">
-<link rel="manifest" href='data:application/manifest+json,{"name":"Talk To Earth","short_name":"TalkEarth","start_url":".","display":"standalone","background_color":"%230b3d2e","theme_color":"%230b3d2e","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/814/814513.png","sizes":"512x512","type":"image/png"}]}'>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talk to Earth</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#071f18;color:white}
-header{background:#0b3d2e;padding:18px;text-align:center}
-header h1{margin:0;font-size:28px}
-header p{margin:5px 0 0;color:#b7e4c7}
-#chat{height:65vh;overflow-y:auto;padding:15px}
-.msg{max-width:85%;padding:12px 15px;margin:10px 0;border-radius:18px;line-height:1.4}
-.user{background:#1b8a57;margin-left:auto}
-.earth{background:#123f31;margin-right:auto}
-#box{display:flex;gap:8px;padding:12px;background:#0b3d2e;position:fixed;bottom:0;left:0;right:0}
-input{flex:1;padding:14px;border:none;border-radius:25px;font-size:16px}
-button{padding:14px 18px;border:none;border-radius:25px;background:#2ecc71;color:white;font-weight:bold}
-#pay{display:block;margin:10px auto;background:#f39c12}
-</style>
-</head>
-<body>
-
-<header>
-<h1>🌍 Talk To Earth</h1>
-<p>Ask Earth anything</p>
-</header>
-
-<button id="pay" onclick="pay()">Unlock Premium - $2</button>
-
-<div id="chat">
-<div class="msg earth">Hello, I am Earth. Ask me about nature, weather, animals, farming, or protecting the planet.</div>
+body{margin:0;background:#f4f8f2;color:#173d2a}
+.app{max-width:480px;margin:auto;padding:22px 20px 90px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:800;color:#247a4d}
+.small{font-size:13px;color:#6b7d70}
+h1{font-size:36px;margin:34px 0 8px}
+.earth{font-size:92px;text-align:right;margin-top:-95px}
+.start{width:100%;border:0;border-radius:24px;padding:22px;background:#247a4d;color:white;text-align:left;font-size:24px;font-weight:800;margin-top:35px}
+.start span{display:block;font-size:14px;font-weight:400;margin-top:5px}
+.pill{float:right;background:white;color:#247a4d;border-radius:20px;padding:7px 12px;font-size:14px}
+.center{text-align:center;color:#6b7d70;font-size:14px}
+h2{font-size:20px;margin-top:30px}
+.langs{display:flex;gap:14px;overflow:auto;padding-bottom:8px}
+.lang{min-width:64px;text-align:center;background:none;border:0;font-size:13px}
+.flag{font-size:42px;display:block;background:white;border-radius:50%;width:60px;height:60px;line-height:60px;margin:auto}
+.lang.active .flag{outline:3px solid #247a4d}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:white;border-radius:20px;padding:18px}
+.quote{background:#e2f0e4;border-radius:20px;padding:20px;margin-top:16px;font-size:18px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:14px;font-size:13px}
+#call{display:none;position:fixed;inset:0;background:black;z-index:9}
+#call iframe{width:100%;height:100%;border:0}
+#timer{position:absolute;top:14px;left:14px;background:#247a4d;color:white;padding:9px 14px;border-radius:20px;z-index:2;font-weight:800}
+#end{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);background:#d93025;color:white;border:0;border-radius:30px;padding:15px 28px;font-size:17px;z-index:2}
+</style></head><body>
+<div class="app">
+<div class="top"><div><div class="logo">🌍 Talk to Earth</div><div class="small">Speak. Listen. Connect.</div></div><div>🔔</div></div>
+<h1>Hello, friend 👋</h1><p>Ready to talk to someone<br>new today?</p><div class="earth">🌍</div>
+<button class="start" onclick="startCall()">📹 Talk To Earth <b class="pill">60 seconds</b><span>Tap to start a conversation</span></button>
+<p class="center">Free • One random person, one minute</p>
+<h2>People around the world</h2>
+<div class="langs" id="langs"></div>
+<div class="cards">
+<div class="card"><h3>🌐 How it works</h3><p>It's simple & safe</p></div>
+<div class="card"><h3>🛡️ Kind & Safe</h3><p>Be respectful, be you</p></div>
 </div>
-
-<div id="box">
-<input id="input" placeholder="Type your message...">
-<button onclick="send()">Send</button>
+<div class="quote">“ Every voice matters.<br>Every person is worth listening to.”<p class="small">— Talk to Earth</p></div>
 </div>
-
+<div class="nav"><b>🏠<br>Home</b><span>🧭<br>Explore</span><span>💬<br>Chats</span><span>👤<br>Profile</span></div>
+<div id="call"><div id="timer">60</div><div id="meet"></div><button id="end" onclick="endCall()">End Call</button></div>
 <script>
-let premium = localStorage.getItem("premium") === "yes";
-if(premium) document.getElementById("pay").style.display = "none";
-
-function add(text, type){
-  let div = document.createElement("div");
-  div.className = "msg " + type;
-  div.textContent = text;
-  document.getElementById("chat").appendChild(div);
-  document.getElementById("chat").scrollTop = 999999;
-}
-
-function reply(q){
-  q = q.toLowerCase();
-  if(q.includes("hello") || q.includes("hi")) return "Hello my child. I am happy you came to talk to me.";
-  if(q.includes("rain")) return "Rain comes when water from oceans, lakes and trees rises, cools in clouds, then falls back to me.";
-  if(q.includes("tree")) return "Trees clean your air, give shade, hold soil, and bring rain. Plant one and protect it.";
-  if(q.includes("farm") || q.includes("maize")) return "Feed my soil with manure or compost, cover it with mulch, and do not burn bushes. Healthy soil gives healthy food.";
-  if(q.includes("animal")) return "Animals are part of my family. Protect their homes, water and food.";
-  if(q.includes("plastic")) return "Plastic hurts my rivers and oceans for hundreds of years. Reuse bags and throw plastic in bins.";
-  if(q.includes("climate")) return "My climate is changing because of smoke and cutting forests. Plant trees and use clean energy to help me cool.";
-  return "I heard you. Tell me more, or ask me about rain, trees, farming, animals, plastic, or climate.";
-}
-
-function send(){
-  let input = document.getElementById("input");
-  let text = input.value.trim();
-  if(!text) return;
-  add(text, "user");
-  input.value = "";
-  setTimeout(() => add(reply(text), "earth"), 600);
-}
-
-document.getElementById("input").addEventListener("keypress", function(e){
-  if(e.key === "Enter") send();
+let language="English",count;
+const data=[["🇺🇸","English"],["🇪🇸","Español"],["🇮🇳","हिन्दी"],["🇧🇷","Português"],["🇯🇵","日本語"],["🇫🇷","Français"],["🇳🇬","Yorùbá"],["🇰🇪","Kiswahili"]];
+data.forEach((x,i)=>{
+ let b=document.createElement("button");b.className="lang"+(i==0?" active":"");
+ b.innerHTML=`<span class="flag">${x[0]}</span>${x[1]}`;
+ b.onclick=()=>{language=x[1];document.querySelectorAll(".lang").forEach(e=>e.classList.remove("active"));b.classList.add("active")};
+ langs.appendChild(b);
 });
-
-function pay(){
-  alert("Payment coming soon. We will connect Flutterwave here so money goes to your M-Pesa.");
+function startCall(){
+ let room="TalkToEarth-"+language.replace(/[^a-z]/gi,"")+"-"+Math.floor(Date.now()/60000);
+ meet.innerHTML=`<iframe allow="camera;microphone;fullscreen" src="https://meet.jit.si/${room}#config.prejoinPageEnabled=false&config.disableDeepLinking=true&userInfo.displayName=%22Friend%22"></iframe>`;
+ call.style.display="block";let s=60;timer.textContent=s;
+ clearInterval(count);count=setInterval(()=>{s--;timer.textContent=s;if(s<=0)endCall()},1000);
 }
-
-let installPrompt;
-window.addEventListener("beforeinstallprompt", function(e){
-  e.preventDefault();
-  installPrompt = e;
-  let btn = document.createElement("button");
-  btn.textContent = "Install App";
-  btn.style.display = "block";
-  btn.style.margin = "10px auto";
-  btn.onclick = function(){ installPrompt.prompt(); };
-  document.body.insertBefore(btn, document.getElementById("chat"));
-});
-</script>
-
-</body>
-</html>
+function endCall(){clearInterval(count);meet.innerHTML="";call.style.display="none"}
+</script></body></html>
