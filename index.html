@@ -3,74 +3,47 @@
 <title>A&G - 60 Seconds With Earth</title>
 <script src="https://meet.jit.si/external_api.js"></script>
 <style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#07130d;color:#fff}
-.app{max-width:480px;margin:auto;padding:22px 20px 95px;text-align:center}
-.sub,.small{color:#9fc7ad}.small{font-size:14px}.globe{font-size:150px;margin:28px;cursor:pointer}
-button{background:#22c55e;color:#fff;border:0;border-radius:24px;padding:17px;width:100%;font-size:18px;font-weight:800}
-.card{background:#10251a;border-radius:20px;padding:18px;margin:14px 0;text-align:left}
-select{width:100%;padding:15px;border-radius:14px;font-size:17px;margin:12px 0}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#0d1f15;display:flex;justify-content:space-around;padding:12px 4px;font-size:12px}
-.page{display:none}.page.active{display:block}
-#call{display:none;position:fixed;inset:0;background:#07130d;z-index:9;text-align:center;padding:35px 16px}
-#meet{height:55%;margin:14px 0}#timer{font-size:48px;font-weight:900;color:#22c55e}
-.spin{font-size:90px;animation:p 1.2s infinite}@keyframes p{50%{transform:scale(1.15)}}
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#07130c;color:#fff;text-align:center}
+.wrap{max-width:480px;margin:auto;padding:22px}
+button{width:100%;padding:16px;margin:8px 0;border:0;border-radius:14px;font-size:18px;font-weight:bold}
+#login{background:#fff;color:#111}#start{background:#22c55e;color:#fff}
+#meet{height:70vh;display:none}
 </style></head><body>
-<div class="app">
-<div id="home" class="page active">
-<h1>🌍 A&G</h1><div class="sub">60 Seconds With Earth</div>
-<div id="register" class="card"><b>Register</b><p class="small">No name. Only your country.</p>
-<select id="country"><option>Kenya</option><option>Nigeria</option><option>India</option><option>Brazil</option><option>Mexico</option><option>USA</option><option>UK</option><option>Germany</option><option>Japan</option><option>France</option></select>
-<button onclick="saveCountry()">Continue</button></div>
-<div class="globe" onclick="startSearch()">🌍</div>
-<button onclick="startSearch()">📹 Press Earth to Talk</button>
-<div class="card" id="status"></div>
-<div class="card"><b>Rules</b><p class="small">Search 20 seconds • Camera on when connected • Talk 60 seconds • Never your own country • Both press Keep or disappear forever</p></div>
+<div class="wrap">
+<h1>🌍 A&G</h1><h2>60 Seconds With Earth</h2>
+<p id="user">Login to talk to a random person for 60 seconds</p>
+<button id="login">Continue with Google</button>
+<button id="start" style="display:none">▶ Start 60 Seconds</button>
+<button id="logout" style="display:none;background:#333;color:#fff">Logout</button>
+<div id="meet"></div>
 </div>
-<div id="countries" class="page"><h1>Countries</h1><div class="card" id="flags"></div></div>
-<div id="keep" class="page"><h1>Keep</h1><div class="card" id="keptBox"></div></div>
-<div id="plus" class="page"><h1>Plus +</h1><div class="card" id="priceBox"></div><button onclick="show('home')">Talk Again</button></div>
-<div id="profile" class="page"><h1>Profile</h1><div class="card" id="prof"></div></div>
-</div>
-<div class="nav"><span onclick="show('home')">🌍<br>Earth</span><span onclick="show('countries')">🚩<br>Countries</span><span onclick="show('keep')">💚<br>Keep</span><span onclick="show('plus')">➕<br>Plus</span><span onclick="show('profile')">👤<br>Profile</span></div>
-<div id="call"><div class="spin" id="spin">🌍</div><h2 id="callTitle">Searching for a person...</h2>
-<div id="timer"></div><p class="small" id="callText">Searching: 20</p><div id="meet"></div>
-<button style="background:#dc2626" onclick="cancelCall()">Cancel</button></div>
-<script>
-let myCountry=localStorage.country||"",talks=+localStorage.talks||0,kept=+localStorage.kept||0;
-let api=null,searchTimer=null,talkTimer=null,connected=false;
-function myPrice(){if(["Kenya","Nigeria","India"].includes(myCountry))return"$1.50 for 5 talks";
-if(["Brazil","Mexico"].includes(myCountry))return"$2.50 for 5 talks";return"$3.50 for 5 talks"}
-function refresh(){register.style.display=myCountry?"none":"block";
-status.innerHTML="<b>"+(myCountry||"Choose country first")+"</b><p class='small'>Free talks left today: "+Math.max(0,2-talks)+"/2</p>";
-flags.textContent=kept+"/195 collected";keptBox.textContent=kept?kept+" person kept":"Nobody kept yet";
-prof.innerHTML="<b>"+(myCountry||"Not registered")+"</b><p class='small'>No name. Country only.</p>";
-priceBox.innerHTML="<b>Your price: "+myPrice()+"</b><p class='small'>Payment coming with server version.</p>"}
-function saveCountry(){myCountry=country.value;localStorage.country=myCountry;refresh()}
-function show(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");refresh()}
-function startSearch(){
-if(!myCountry){alert("Register your country first");return}
-if(talks>=2){alert("Free talks finished. Plus: "+myPrice());show("plus");return}
-connected=false;call.style.display="block";spin.style.display="block";
-callTitle.textContent="Searching for a person...";timer.textContent="";
-let left=20;callText.textContent="Searching: "+left;
-let room="AG-Earth-"+Math.floor(Date.now()/60000);
-api=new JitsiMeetExternalAPI("meet.jit.si",{roomName:room,parentNode:meet,width:"100%",height:"100%",
-userInfo:{displayName:myCountry},
-configOverwrite:{prejoinPageEnabled:false,startWithVideoMuted:false,startWithAudioMuted:false,disableDeepLinking:true},
-interfaceConfigOverwrite:{TOOLBAR_BUTTONS:["microphone","camera","hangup"]}});
-api.addEventListener("participantJoined",startTalk);
-searchTimer=setInterval(()=>{left--;callText.textContent="Searching: "+left;
-if(left<=0&&!connected){stopAll();alert("Nobody found. Try again.")}},1000)}
-function startTalk(){if(connected)return;connected=true;clearInterval(searchTimer);
-talks++;localStorage.talks=talks;refresh();spin.style.display="none";
-callTitle.textContent="Connected 💚";callText.textContent="Camera on. Talk now.";
-let s=60;timer.textContent=s;
-talkTimer=setInterval(()=>{s--;timer.textContent=s;if(s<=0)finishTalk()},1000)}
-function stopAll(){clearInterval(searchTimer);clearInterval(talkTimer);
-if(api){api.dispose();api=null}meet.innerHTML="";call.style.display="none"}
-function cancelCall(){stopAll()}
-function finishTalk(){stopAll();
-if(confirm("Call ended.\nOK = Keep this person\nCancel = disappear forever")){
-kept++;localStorage.kept=kept;alert("Kept 💚")}refresh()}
-refresh();
-</script></body></html>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig={
+apiKey:"PASTE_API_KEY",
+authDomain:"PASTE_AUTH_DOMAIN",
+projectId:"PASTE_PROJECT_ID",
+storageBucket:"PASTE_STORAGE_BUCKET",
+messagingSenderId:"PASTE_SENDER_ID",
+appId:"PASTE_APP_ID"
+};
+
+const auth=getAuth(initializeApp(firebaseConfig));
+login.onclick=()=>signInWithPopup(auth,new GoogleAuthProvider());
+logout.onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,u=>{
+ if(u){user.textContent="Hello "+u.displayName;login.style.display="none";start.style.display="block";logout.style.display="block";}
+ else{user.textContent="Login to talk to a random person for 60 seconds";login.style.display="block";start.style.display="none";logout.style.display="none";}
+});
+
+start.onclick=()=>{
+ start.style.display="none";meet.style.display="block";
+ const api=new JitsiMeetExternalAPI("meet.jit.si",{roomName:"AGEarth60Seconds",parentNode:meet,width:"100%",height:"100%"});
+ setTimeout(()=>{api.dispose();meet.style.display="none";start.style.display="block";alert("60 seconds finished 🌍");},60000);
+};
+</script>
+</body></html>
