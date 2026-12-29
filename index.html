@@ -60,8 +60,8 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,collection,query,where,limit,getDocs,runTransaction,onSnapshot,serverTimestamp,deleteDoc,addDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDJaakEwROeAOj8Pfv1m1ul9G4A7VApLA8",authDomain:"talk-to-world-6bcb2.firebaseapp.com",projectId:"talk-to-world-6bcb2",storageBucket:"talk-to-world-6bcb2.firebasestorage.app",messagingSenderId:"558080506257",appId:"1:558080506257:web:92b19134e8ac41e1f08230"};
-const PADDLE_TOKEN="live_xxxxxxxxxxxx";
-const PADDLE_PRICE_ID="pri_xxxxxxxxxxxx";
+const PADDLE_TOKEN="live_c3f596ae20f1a6927dab18fdc00";
+const PADDLE_PRICE_ID="pri_01mb0bpf252y30yayzpcab9x1z";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let me=null,api=null,unsub=null,timer=null,countdown=null,partnerId=null,searching=false,isPremium=false;
 if(window.Paddle&&!PADDLE_TOKEN.includes("xxxx"))Paddle.Initialize({token:PADDLE_TOKEN});
