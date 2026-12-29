@@ -66,7 +66,7 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$
 let me=null,api=null,unsub=null,timer=null,countdown=null,partnerId=null,searching=false,isPremium=false;
 if(window.Paddle&&!PADDLE_TOKEN.includes("xxxx"))Paddle.Initialize({token:PADDLE_TOKEN});
 getRedirectResult(auth).catch(()=>{});
-$("login").onclick=async()=>{const p=new GoogleAuthProvider();try{await signInWithPopup(auth,p)}catch(e){await signInWithRedirect(auth,p)}};
+$("login").onclick=async()=>{const p=new GoogleAuthProvider();try{await signInWithPopup(auth,p)}catch(e){await alert(e.message)}};
 $("logout").onclick=async()=>{await endCall();await signOut(auth)};
 $("start").onclick=startMatch;
 $("next").onclick=async()=>{await endCall();startMatch()};
