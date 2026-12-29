@@ -5,89 +5,120 @@
 <script src="https://meet.jit.si/external_api.js"></script>
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <style>
-*{box-sizing:border-box}body{font-family:sans-serif;text-align:center;padding:20px;background:#111;color:#fff;margin:0}
-button{padding:15px 22px;font-size:17px;border:0;border-radius:12px;margin:6px;cursor:pointer}
-#start{background:#22c55e;color:#fff}#next{background:#3b82f6;color:#fff}#report{background:#ef4444;color:#fff}
-#premium{background:#f59e0b;color:#000;font-weight:bold}#logout{background:#333;color:#fff}
-#meet{height:62vh;width:100%;max-width:900px;margin:15px auto;background:#000;border-radius:16px;overflow:hidden}
-#timer{font-size:28px;font-weight:bold}.small{color:#aaa;font-size:13px}
-footer{margin-top:30px;color:#aaa;font-size:14px}footer a{color:#fff}
-.page{display:none;text-align:left;max-width:800px;margin:30px auto;background:#1c1c1c;padding:20px;border-radius:16px;line-height:1.6}
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:linear-gradient(160deg,#050b2e,#101a5c 55%,#3b1470);color:#fff;min-height:100vh}
+.app{max-width:480px;margin:auto;padding:22px 18px 105px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:900}
+.icons{font-size:22px;letter-spacing:14px}
+h1{font-size:38px;line-height:1.1;margin:28px 0 8px}.sub{color:#c7cdea;font-size:17px;line-height:1.4}
+.card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:20px;margin:18px 0}
+.online{font-size:24px;font-weight:800}.dot{color:#22ff88}.flags{font-size:26px;margin-top:8px;letter-spacing:4px}
+.hero{background:linear-gradient(135deg,#2563eb,#7c3aed);text-align:center;padding:26px 18px}
+.hero h2{font-size:30px;margin:0 0 8px}.cam{font-size:58px;margin:14px}
+button{border:0;border-radius:28px;padding:16px 22px;font-size:18px;font-weight:800;cursor:pointer;width:100%;margin:7px 0}
+.start{background:#4f46e5;color:#fff;box-shadow:0 8px 24px #0006}
+#login{background:#fff;color:#111}#premium{background:#f59e0b;color:#000}
+#next{background:#3b82f6;color:#fff}#report{background:#ef4444;color:#fff}#logout{background:#222a55;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px 6px;text-align:center;font-size:14px}
+.box b{display:block;font-size:16px;margin:7px 0 3px}.box span{color:#c7cdea}
+select{width:100%;padding:13px;border-radius:14px;font-size:16px;margin:8px 0}
+#meet{height:58vh;background:#000;border-radius:20px;overflow:hidden;display:none;margin:14px 0}
+#timer{font-size:34px;font-weight:900;text-align:center;color:#22ff88}
+.page{display:none}.page.active{display:block}
+.nav{position:fixed;left:12px;right:12px;bottom:12px;max-width:456px;margin:auto;background:#111a45ee;border:1px solid #ffffff2a;border-radius:30px;display:flex;justify-content:space-around;padding:12px 4px;text-align:center;font-size:13px;z-index:5}
+.nav span{cursor:pointer;padding:4px 10px}.nav .on{color:#60a5fa}
+.small{color:#c7cdea;font-size:13px;line-height:1.5;text-align:center}
+a{color:#fff}.legal{text-align:left;line-height:1.6}
 </style></head><body>
-<h1>🌍 Talk to World</h1>
-<p id="user">Login to talk to a random person</p><p id="timer"></p>
+<div class="app">
+<div class="top"><div>🌐 Talk to World</div><div class="icons">🔔⚙️</div></div>
+
+<div id="home" class="page active">
+<h1>Meet &amp; Chat Worldwide</h1>
+<p class="sub">Connect via random video chat, safe, fast, and fun</p>
+<div class="card"><div class="online"><span class="dot">●</span> Users online now</div>
+<div class="flags">🇺🇸🇯🇵🇧🇷🇩🇪🇮🇩🇬🇧🇰🇪</div></div>
+
+<p id="user" class="sub">Login to talk to a random person</p>
 <button id="login">Continue with Google</button>
-<button id="start" style="display:none">▶ Start</button>
-<button id="premium" style="display:none">⭐ Premium $2.99/week</button>
-<button id="next" style="display:none">⏭ Next</button>
+
+<div class="card hero">
+<h2>Random Video Chat</h2>
+<p>Start a random conversation instantly</p>
+<div class="cam">📹</div>
+<button id="start" class="start" style="display:none">📹 Start Now</button>
+<button id="next" style="display:none">⏭ Next Person</button>
 <button id="report" style="display:none">🚩 Report</button>
+</div>
+
+<div id="timer"></div><div id="meet"></div>
+
+<div class="grid">
+<div class="box">🌐<b>Language</b><span>English</span></div>
+<div class="box">🎚️<b>Filters</b><span>Any</span></div>
+<div class="box">📍<b>Country</b><span>Worldwide</span></div>
+</div>
+
+<h2>Recent Connections</h2>
+<div class="card" id="recent">No connections yet. Tap Start Now to meet someone.</div>
+<button id="premium" style="display:none">⭐ Premium $2.99/week</button>
 <button id="logout" style="display:none">Logout</button>
-<div id="meet"></div>
-<p class="small">18+ only. Free: 60 seconds. Premium: 5 minutes. Be respectful. No nudity or harassment.</p>
-<footer>
-<p>Talk to World Premium: $2.99/week, auto-renews weekly until cancelled. Cancel anytime in Paddle receipt email.</p>
-<p><a href="#" onclick="showPage('terms');return false">Terms</a> | <a href="#" onclick="showPage('privacy');return false">Privacy</a> | <a href="#" onclick="showPage('refund');return false">Refund Policy</a></p>
-<p>Contact: bareguyo02@gmail.com</p>
-</footer>
-<div id="terms" class="page"><h2>Terms of Service</h2>
-<p>Talk to World is a social video chat service operated from Kenya. Contact: bareguyo02@gmail.com</p>
-<p><b>Eligibility:</b> You must be 18 years or older.</p>
-<p><b>Service:</b> Free users get 60 second random video calls. Premium users get up to 5 minute calls and extra features.</p>
-<p><b>Premium:</b> $2.99 per week, auto-renews weekly until cancelled. Cancel anytime through Paddle receipt email or contact us. Access continues until end of paid week.</p>
-<p><b>Rules:</b> No nudity, sexual content, harassment, hate, threats, spam, recording others without consent, or illegal activity. We may ban accounts breaking rules without refund.</p>
-<p><b>Moderation:</b> Users can report and skip others. We review reports and may suspend accounts.</p></div>
-<div id="privacy" class="page"><h2>Privacy Policy</h2>
-<p>Contact: bareguyo02@gmail.com</p>
-<p><b>Data we collect:</b> Google name, email, user ID, premium status/expiry, reports you submit, basic technical data for matchmaking.</p>
-<p><b>Video:</b> Provided through Jitsi. We do not record video calls.</p>
-<p><b>Payments:</b> Processed by Paddle, our Merchant of Record. We do not store card details.</p>
-<p><b>Deletion:</b> Email us to request account/data deletion within 30 days.</p>
-<p><b>Children:</b> 18+ only. We do not knowingly collect data from children.</p></div>
-<div id="refund" class="page"><h2>Refund Policy</h2>
-<p>Contact: bareguyo02@gmail.com</p>
-<p>Premium is $2.99/week auto-renewing. Cancel anytime, keep access until end of paid week.</p>
-<p>If charged in error, charged after cancelling, or premium did not activate, contact us within 14 days for refund through Paddle.</p>
-<p>No refunds for bans for breaking Terms, or partially used weeks where premium worked.</p></div>
+<p class="small">18+ only. Free: 60 seconds. Premium: 5 minutes.<br>Be respectful. No nudity or harassment.</p>
+</div>
+
+<div id="chat" class="page"><h1>Chat</h1><div class="card">Your kept connections will appear here after a call.</div></div>
+<div id="fav" class="page"><h1>Favorites</h1><div class="card">No favorites yet ❤️</div></div>
+<div id="profile" class="page"><h1>Profile</h1><div class="card" id="prof">Login first</div>
+<div class="card legal">
+<h3>Terms of Service</h3><p>18+ only. Free calls 60 seconds, Premium 5 minutes. Premium $2.99/week auto-renews until cancelled. No nudity, sexual content, harassment, hate, threats, spam, or recording without consent. We may ban rule breakers.</p>
+<h3>Privacy Policy</h3><p>We collect Google name, email, user ID, premium status, and reports. Video is via Jitsi, we do not record calls. Payments by Paddle, we do not store cards. Email bareguyo02@gmail.com for deletion.</p>
+<h3>Refund Policy</h3><p>Cancel anytime, keep access until end of paid week. If charged in error or Premium did not activate, contact bareguyo02@gmail.com within 14 days.</p>
+<p>Contact: bareguyo02@gmail.com</p></div></div>
+</div>
+
+<div class="nav">
+<span class="on" onclick="showPage('home',this)">🏠<br>Home</span>
+<span onclick="showPage('chat',this)">💬<br>Chat</span>
+<span onclick="showPage('fav',this)">🤍<br>Favorites</span>
+<span onclick="showPage('profile',this)">👤<br>Profile</span>
+</div>
+
 <script>
-function showPage(id){
-document.querySelectorAll('.page').forEach(p=>p.style.display='none');
-document.getElementById(id).style.display='block';
-document.getElementById(id).scrollIntoView();
-}
+function showPage(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav span').forEach(s=>s.classList.remove('on'));el.classList.add('on');window.scrollTo(0,0)}
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,getRedirectResult,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,collection,query,where,limit,getDocs,runTransaction,onSnapshot,serverTimestamp,deleteDoc,addDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDJaakEwROeAOj8Pfv1m1ul9G4A7VApLA8",authDomain:"talk-to-world-6bcb2.firebaseapp.com",projectId:"talk-to-world-6bcb2",storageBucket:"talk-to-world-6bcb2.firebasestorage.app",messagingSenderId:"558080506257",appId:"1:558080506257:web:92b19134e8ac41e1f08230"};
 const PADDLE_TOKEN="live_c3f596ae20f1a6927dab18fdc00";
 const PADDLE_PRICE_ID="pri_01mb0bpf252y30yayzpcab9x1z";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let me=null,api=null,unsub=null,timer=null,countdown=null,partnerId=null,searching=false,isPremium=false;
-if(window.Paddle&&!PADDLE_TOKEN.includes("xxxx"))Paddle.Initialize({token:PADDLE_TOKEN});
+if(window.Paddle)Paddle.Initialize({token:PADDLE_TOKEN});
 getRedirectResult(auth).catch(()=>{});
-$("login").onclick=async()=>{const p=new GoogleAuthProvider();try{await signInWithPopup(auth,p)}catch(e){await alert(e.message)}};
+$("login").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){alert(e.message)}};
 $("logout").onclick=async()=>{await endCall();await signOut(auth)};
 $("start").onclick=startMatch;
 $("next").onclick=async()=>{await endCall();startMatch()};
 $("report").onclick=async()=>{if(me&&partnerId)await addDoc(collection(db,"reports"),{from:me.uid,against:partnerId,at:serverTimestamp()});alert("Reported.");await endCall();startMatch()};
-$("premium").onclick=()=>{if(!me)return alert("Login first");if(PADDLE_TOKEN.includes("xxxx"))return alert("Premium coming soon. Paddle not connected yet.");Paddle.Checkout.open({items:[{priceId:PADDLE_PRICE_ID,quantity:1}],customData:{uid:me.uid},customer:{email:me.email}})};
-onAuthStateChanged(auth,async u=>{me=u;$("login").style.display=u?"none":"inline-block";$("start").style.display=u?"inline-block":"none";$("premium").style.display=u?"inline-block":"none";$("logout").style.display=u?"inline-block":"none";
-if(u){await checkPremium();$("user").textContent="Hi "+(u.displayName||"")+(isPremium?" ⭐ Premium: 5 minutes":" Free: 60 seconds");$("premium").style.display=isPremium?"none":"inline-block"}else $("user").textContent="Login to talk to a random person"});
+$("premium").onclick=()=>{if(!me)return alert("Login first");Paddle.Checkout.open({items:[{priceId:PADDLE_PRICE_ID,quantity:1}],customData:{uid:me.uid},customer:{email:me.email}})};
+onAuthStateChanged(auth,async u=>{me=u;$("login").style.display=u?"none":"block";$("start").style.display=u?"block":"none";$("premium").style.display=u?"block":"none";$("logout").style.display=u?"block":"none";
+if(u){await checkPremium();$("user").textContent="Hi "+(u.displayName||"")+(isPremium?" ⭐ Premium: 5 minutes":" Free: 60 seconds");$("premium").style.display=isPremium?"none":"block";$("prof").textContent=(u.displayName||"")+" • "+u.email+(isPremium?" • Premium ⭐":" • Free")}else $("user").textContent="Login to talk to a random person"});
 async function checkPremium(){isPremium=false;if(!me)return;try{const s=await getDoc(doc(db,"users",me.uid));if(s.exists()){const u=s.data().premiumUntil;isPremium=(u?.toMillis?u.toMillis():u)>Date.now()}}catch(e){}}
-async function startMatch(){if(!me||searching)return;await checkPremium();searching=true;$("start").style.display="none";$("user").textContent="Searching...";const myRef=doc(db,"queue",me.uid);
+async function startMatch(){if(!me||searching)return;await checkPremium();searching=true;$("start").style.display="none";$("user").textContent="Searching for someone...";const myRef=doc(db,"queue",me.uid);
 try{const snap=await getDocs(query(collection(db,"queue"),where("status","==","waiting"),limit(10)));let partner=null;snap.forEach(d=>{if(d.id!==me.uid&&!partner)partner=d});if(!partner)throw "wait";
 const room="talktoworld-"+crypto.randomUUID();
 await runTransaction(db,async tx=>{const p=await tx.get(partner.ref);if(!p.exists()||p.data().status!=="waiting")throw "taken";tx.update(partner.ref,{status:"matched",room,partner:me.uid});tx.set(myRef,{status:"matched",room,partner:partner.id,createdAt:serverTimestamp()})});
 partnerId=partner.id;searching=false;joinRoom(room)}
 catch(e){await runTransaction(db,async tx=>tx.set(myRef,{status:"waiting",createdAt:serverTimestamp()}));
 unsub=onSnapshot(myRef,d=>{if(d.exists()&&d.data().status==="matched"){partnerId=d.data().partner;searching=false;if(unsub)unsub();joinRoom(d.data().room)}})}}
-function joinRoom(room){const seconds=isPremium?300:60;$("user").textContent=isPremium?"Connected ⭐ Premium":"Connected!";$("next").style.display="inline-block";$("report").style.display="inline-block";$("meet").innerHTML="";
+function joinRoom(room){const seconds=isPremium?300:60;$("user").textContent=isPremium?"Connected ⭐ Premium":"Connected!";$("recent").textContent="Connected to a new person 🌍";$("next").style.display="block";$("report").style.display="block";$("meet").style.display="block";$("meet").innerHTML="";
 api=new JitsiMeetExternalAPI("meet.jit.si",{roomName:room,parentNode:$("meet"),userInfo:{displayName:me.displayName||"Guest"},configOverwrite:{prejoinPageEnabled:false,disableDeepLinking:true},interfaceConfigOverwrite:{TOOLBAR_BUTTONS:["microphone","camera","hangup"]}});
 let sec=seconds;$("timer").textContent=sec;clearInterval(countdown);clearTimeout(timer);
 countdown=setInterval(()=>{sec--;$("timer").textContent=sec>0?sec:"";if(sec<=0)clearInterval(countdown)},1000);
 timer=setTimeout(endCall,seconds*1000);api.addListener("videoConferenceLeft",endCall)}
-async function endCall(){searching=false;partnerId=null;clearTimeout(timer);clearInterval(countdown);$("timer").textContent="";if(unsub)unsub();if(api){api.dispose();api=null}$("meet").innerHTML="";$("next").style.display="none";$("report").style.display="none";
-if(me){$("start").style.display="inline-block";$("user").textContent="Tap Start to talk again";await deleteDoc(doc(db,"queue",me.uid)).catch(()=>{})}}
+async function endCall(){searching=false;partnerId=null;clearTimeout(timer);clearInterval(countdown);$("timer").textContent="";if(unsub)unsub();if(api){api.dispose();api=null}$("meet").innerHTML="";$("meet").style.display="none";$("next").style.display="none";$("report").style.display="none";
+if(me){$("start").style.display="block";$("user").textContent="Tap Start Now to talk again";await deleteDoc(doc(db,"queue",me.uid)).catch(()=>{})}}
 window.addEventListener("beforeunload",()=>{if(me)deleteDoc(doc(db,"queue",me.uid))});
 </script></body></html>
